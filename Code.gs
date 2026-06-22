@@ -22,7 +22,7 @@ const CONFIG = {
   PAYMENT_METHODS: ['Cash', 'Check', 'Zelle', 'Credit', 'Other'],
   YES_NO_OPTIONS: ['Yes', 'No'],
   /** Set on each new check-in row. Use '' to leave blank for manual entry in the Sheet. */
-  DEFAULT_SERVICE_COST: '$100',
+  DEFAULT_SERVICE_COST: '',
   HEADERS: [
     'Record ID',
     'Check In Timestamp',
@@ -297,11 +297,7 @@ function setupDatabaseSheet_(sheet) {
   sheet.getRange('L:L').setNumberFormat('yyyy-mm-dd hh:mm AM/PM');
   sheet.autoResizeColumns(1, CONFIG.HEADERS.length);
 
-  const maxRows = Math.max(sheet.getMaxRows() - 1, 1);
-  setColumnValidation_(sheet, 'G', CONFIG.YES_NO_OPTIONS, maxRows);
-  setColumnValidation_(sheet, 'J', CONFIG.PICKUP_LOCATIONS, maxRows);
-  setColumnValidation_(sheet, 'M', CONFIG.PAYMENT_METHODS, maxRows);
-  setColumnValidation_(sheet, 'N', [CONFIG.STATUS_IN_SHOP, CONFIG.STATUS_CHECKED_OUT], maxRows);
+  clearRecordsValidations_(sheet);
 
   if (!sheet.getFilter()) {
     sheet.getRange(1, 1, Math.max(sheet.getLastRow(), 1), CONFIG.HEADERS.length).createFilter();
@@ -360,12 +356,20 @@ function setupDashboardSheet_(sheet) {
   sheet.autoResizeColumns(1, 2);
 }
 
-function setColumnValidation_(sheet, columnLetter, options, maxRows) {
-  const rule = SpreadsheetApp.newDataValidation()
-    .requireValueInList(options, true)
-    .setAllowInvalid(false)
-    .build();
-  sheet.getRange(`${columnLetter}2:${columnLetter}${maxRows + 1}`).setDataValidation(rule);
+/** Removes dropdown arrows from Records columns G, J, M, N. Run once from Apps Script if icons remain. */
+function removeRecordSheetDropdowns() {
+  const sheet = getDatabaseSheet_(getSpreadsheet_());
+  clearRecordsValidations_(sheet);
+  SpreadsheetApp.flush();
+  return { ok: true, message: 'Dropdown icons removed from Records sheet (columns G, J, M, N).' };
+}
+
+function clearRecordsValidations_(sheet) {
+  const maxRows = sheet.getMaxRows();
+  ['G', 'J', 'M', 'N'].forEach(columnLetter => {
+    if (maxRows < 2) return;
+    sheet.getRange(`${columnLetter}2:${columnLetter}${maxRows}`).clearDataValidations();
+  });
 }
 
 /* ------------------------------ data helpers ------------------------------ */

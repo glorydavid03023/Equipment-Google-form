@@ -113,6 +113,7 @@ The checkout page reads this value from the Sheet and shows it to the customer.
 ## Important notes
 
 - Do not delete or rename the required columns in the `Records` tab.
+- **Remove cell dropdown arrows** on Records (columns G, J, M, N): in Apps Script, run `removeRecordSheetDropdowns` once. New setups no longer add those dropdowns.
 - The `Active Items`, `Checked Out Items`, and `Dashboard` tabs are formula/view tabs.
 - Main editable data is in the `Records` tab.
 - Customers enter phone numbers as 10 digits (example: `1234567890`).
